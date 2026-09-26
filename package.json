@@ -1,0 +1,27 @@
+{
+  "name": "telao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm -w @telao/web run build",
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run build && node scripts/tunnel.mjs",
+    "serve": "node --import tsx apps/server/src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/protocol --noEmit && tsc -p apps/server --noEmit && tsc -p apps/web --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+}

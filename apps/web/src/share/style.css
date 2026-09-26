@@ -1,0 +1,55 @@
+/* Estilos restritos à página de transmissão; não alteram a Activity. */
+.share-page { max-width: 660px; margin: 0 auto; padding: 16px; }
+.share-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 12px; }
+.card[hidden], button[hidden], video[hidden], p[hidden] { display: none; }
+.card h2 { margin: 0 0 8px; font-size: 16px; }
+.card p { margin: 0; }
+.setup-heading { margin-bottom: 20px; }
+.setup-heading p { font-size: 15px; color: var(--text); }
+.setup-heading strong { color: var(--text); }
+.setting-block { padding: 18px 0; }
+.compatibility-block { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+.field { display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 13px; }
+select { width: 100%; min-width: 0; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; font: inherit; font-size: 14px; }
+select:focus-visible { outline: 2px solid #a8afff; outline-offset: 3px; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; cursor: pointer; }
+.switch-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.setting-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.setting-description { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.switch-control { position: relative; display: block; flex: 0 0 42px; width: 42px; height: 24px; }
+.switch-control input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; cursor: pointer; z-index: 1; }
+.switch-track { display: block; height: 24px; border-radius: 20px; background: #575b66; transition: background .15s; }
+.switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform .15s; box-shadow: 0 1px 3px #0004; }
+.switch-control input:checked + .switch-track { background: var(--ok); }
+.switch-control input:checked + .switch-track::after { transform: translateX(18px); }
+.switch-control input:focus-visible + .switch-track { outline: 2px solid #b7bdff; outline-offset: 4px; }
+.switch-control input:disabled { cursor: default; }
+.switch-control input:disabled + .switch-track { opacity: .5; }
+.share-actions { padding-top: 4px; }
+.share-actions button { min-height: 40px; border-radius: 4px; font-size: 14px; padding: 10px 16px; }
+.share-actions button[hidden] { display: none; }
+button:hover:not(:disabled) { filter: brightness(1.1); }
+button:disabled { opacity: .55; cursor: default; }
+button.secondary { background: #4e5058; }
+#audio-note:empty, #note:empty, #stats:empty { display: none; }
+#audio-note, #note, #stats { margin-top: 12px; }
+.preview { display: block; width: 100%; margin-top: 16px; border-radius: 6px; background: #000; aspect-ratio: 16 / 9; }
+.preview[hidden] { display: none; }
+.warning { margin-top: 12px !important; padding: 10px; border-radius: 8px; background: #f0b23215; border: 1px solid var(--warn); }
+.mono { font: 12px/1.5 ui-monospace, 'Cascadia Mono', Consolas, monospace; overflow-wrap: anywhere; }
+#diagnostics { margin-top: 12px; }
+#diagnostics[hidden], #diagnostics-text[hidden] { display: none; }
+#copy-diagnostics { font-size: 12px; padding: 7px 10px; border-radius: 4px; }
+#diagnostics p { margin-top: 6px; font-size: 12px; }
+#diagnostics-note:empty { display: none; }
+#diagnostics-text { width: 100%; height: 140px; margin-top: 8px; padding: 8px; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; }
+@media (max-width: 520px) {
+ .share-page { padding: 16px 12px 28px; }
+ .card { padding: 20px 16px; }
+ .share-head { flex-wrap: wrap; }
+ .switch-row { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
+
+#capture-help { margin-top: 10px; font-size: 12px; line-height: 1.6; }

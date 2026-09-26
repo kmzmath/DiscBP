@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Telão · transmitir</title>
+  </head>
+  <body>
+    <main class="share-page">
+      <header class="share-head">
+        <h1 class="brand">Telão</h1>
+        <span id="status" class="status" role="status" aria-live="polite">Iniciando…</span>
+      </header>
+
+      <section id="unsupported" class="card" hidden>
+        <h2>Este navegador não consegue transmitir</h2>
+        <p class="muted">Abra este link no <strong>Chrome</strong> ou no <strong>Edge</strong>. Ele vale por 60 segundos e só funciona uma vez.</p>
+        <div class="row">
+          <input id="unsupported-link" readonly aria-label="Link da transmissão" />
+          <button id="copy-link" type="button">Copiar</button>
+        </div>
+        <p id="unsupported-detail" class="muted small"></p>
+      </section>
+
+      <section id="problem" class="card" role="alert" hidden>
+        <p id="problem-text"></p>
+      </section>
+
+      <section id="panel" class="card" hidden>
+        <div class="setup-heading">
+          <p class="muted">Transmitindo como <strong id="who"></strong><span id="viewers"></span></p>
+        </div>
+
+        <div class="quality-setting">
+          <label class="field" for="preset">Qualidade
+            <select id="preset">
+              <option value="720p30">720p · 30 fps (leve para jogos)</option>
+              <option value="720p60">720p · 60 fps (mais fluidez)</option>
+              <option value="1080p30" selected>1080p · 30 fps (recomendado)</option>
+              <option value="1080p60">1080p · 60 fps (exige mais do PC)</option>
+            </select>
+          </label>
+        </div>
+
+        <section class="setting-block compatibility-block" aria-labelledby="compatibility-title">
+          <label class="switch-row" for="compatibility">
+            <span class="switch-copy"><span id="compatibility-title" class="setting-title">Modo compatível</span><span id="compatibility-help" class="setting-description">Ativa automaticamente se alguém não conseguir abrir o vídeo. Usa VP8 em 720p/30 fps e pode exigir mais CPU.</span></span>
+            <span class="switch-control"><input id="compatibility" type="checkbox" role="switch" aria-describedby="compatibility-help" /><span class="switch-track" aria-hidden="true"></span></span>
+          </label>
+        </section>
+
+        <div class="share-actions">
+          <button id="start" type="button">Começar a transmitir</button>
+          <button id="stop" type="button" class="secondary" hidden>Parar transmissão</button>
+        </div>
+        <p id="capture-help" class="muted small">Escolha a guia, janela ou tela e ative o som no seletor do navegador. O áudio de tela inteira pode incluir o Discord.</p>
+        <p id="audio-note" class="muted small" role="status"></p>
+        <p id="note" class="muted small"></p>
+        <p id="warning" class="warning" role="alert" hidden></p>
+        <video id="preview" class="preview" muted playsinline hidden aria-label="Prévia do que está sendo transmitido"></video>
+        <p id="stats" class="muted small mono"></p>
+        <div id="diagnostics" hidden>
+          <button id="copy-diagnostics" type="button" class="secondary">Copiar diagnóstico</button>
+          <p class="muted small">Guarda as últimas 60 amostras desta transmissão, inclusive enquanto você joga.</p>
+          <p id="diagnostics-note" class="muted small" role="status" aria-live="polite"></p>
+          <textarea id="diagnostics-text" class="mono" readonly hidden aria-label="Diagnóstico da transmissão"></textarea>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/share/main.ts"></script>
+  </body>
+</html>

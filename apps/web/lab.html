@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Telão · laboratório</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Telão · laboratório</h1>
+        <p id="env" class="muted"></p>
+      </header>
+
+      <section>
+        <h2>1. Discord SDK <span class="tag">T3</span></h2>
+        <div id="sdk" class="muted">Iniciando…</div>
+      </section>
+
+      <section>
+        <h2>2. Rodar os testes</h2>
+        <label class="field">
+          Seu nome + aparelho
+          <input id="label" placeholder="ex.: matheus-desktop" autocomplete="off" />
+        </label>
+        <div class="row">
+          <label class="field">
+            Vazão
+            <select id="mbps">
+              <option value="5">5 Mbps</option>
+              <option value="10" selected>10 Mbps</option>
+              <option value="25">25 Mbps</option>
+            </select>
+          </label>
+          <label class="field">
+            Duração
+            <select id="seconds">
+              <option value="20">20 s (rápido)</option>
+              <option value="120" selected>120 s (completo)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="run-all" data-run class="primary">Rodar tudo</button>
+          <button id="run-codecs" data-run>Só codecs</button>
+          <button id="run-proxy" data-run>Só rede</button>
+        </div>
+        <p class="muted">"Rodar tudo" leva uns 3 minutos e envia o resultado ao servidor sozinho. Deixe esta tela aberta até o fim.</p>
+        <pre id="log" class="log"></pre>
+      </section>
+
+      <section>
+        <h2>3. Codecs <span class="tag">T5</span></h2>
+        <div id="codec-out" class="muted">Ainda não rodou.</div>
+      </section>
+
+      <section>
+        <h2>4. Rede e proxy <span class="tag">T4</span></h2>
+        <div id="proxy-out" class="muted">Ainda não rodou.</div>
+      </section>
+
+      <section>
+        <h2>5. Resultado bruto</h2>
+        <div class="row">
+          <button id="send">Enviar de novo</button>
+          <button id="copy">Copiar JSON</button>
+        </div>
+        <textarea id="json" readonly rows="8"></textarea>
+      </section>
+    </main>
+    <script type="module" src="/src/lab/main.ts"></script>
+  </body>
+</html>

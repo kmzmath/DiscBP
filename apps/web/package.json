@@ -1,0 +1,17 @@
+{
+  "name": "@telao/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "^2.5.0",
+    "@telao/protocol": "*"
+  },
+  "devDependencies": {
+    "vite": "^8.3.0"
+  }
+}
