@@ -59,10 +59,10 @@ describe('AudioPlayer', () => {
     const configure = vi.spyOn(FakeDecoder.prototype, 'configure').mockImplementation(() => { throw new Error('codec recusado'); });
     await player.enable();
     context.onstatechange?.();
-    expect(changed.mock.calls.at(-1)?.[0]).toMatchObject({ enabled: false, message: expect.stringContaining('codec recusado') });
+    expect(changed.mock.calls.at(-1)?.[0]).toMatchObject({ enabled: false, failed: true, message: expect.stringContaining('codec recusado') });
     configure.mockRestore();
     await player.enable();
-    expect(changed.mock.calls.at(-1)?.[0]).toMatchObject({ enabled: true, message: 'Som ativo' });
+    expect(changed.mock.calls.at(-1)?.[0]).toMatchObject({ enabled: true, failed: false, message: 'Som ativo' });
     player.close();
   });
   it('não ativa som se a transmissão terminar durante resume', async () => {

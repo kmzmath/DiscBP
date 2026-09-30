@@ -16,17 +16,11 @@
         </div>
       </header>
 
-      <main class="stage" aria-label="Transmissão">
-        <canvas id="video" class="video" hidden aria-label="Tela transmitida"></canvas>
-        <p id="video-stats" class="video-stats" hidden></p>
-        <div id="stage-empty" class="stage-empty">
-          <p class="stage-title">Ninguém está transmitindo</p>
-          <p class="muted">Quando alguém compartilhar a tela, ela aparece aqui.</p>
-        </div>
-        <div id="stage-live" class="stage-empty" hidden>
-          <p id="stage-live-text" class="stage-title"></p>
-          <p id="stage-live-sub" class="muted"></p>
-          <button id="video-retry" type="button" hidden>Tentar vídeo novamente</button>
+      <main class="stage" aria-label="Palco">
+        <div id="tiles" class="tiles" data-layout="empty" data-count="0" hidden></div>
+        <div id="stage-message" class="stage-empty">
+          <p id="stage-message-title" class="stage-title">Ninguém está transmitindo</p>
+          <p id="stage-message-sub" class="muted">Quando alguém compartilhar a tela, ela aparece aqui.</p>
         </div>
         <p id="share-hint" class="share-hint" role="status" hidden></p>
       </main>
@@ -36,11 +30,6 @@
           <h2 id="streams-title">Transmissões <span id="stream-count" class="count"></span></h2>
           <ul id="streams" class="streams"></ul>
         </section>
-        <div id="audio-controls" class="audio-controls" hidden>
-          <button id="audio-toggle" type="button">Ativar som</button>
-          <label for="audio-volume">Volume <input id="audio-volume" type="range" min="0" max="100" value="100" /></label>
-          <p id="audio-status" class="muted small" role="status"></p>
-        </div>
         <h2 id="people-title">Na sala <span id="count" class="count"></span></h2>
         <ul id="people" class="people"></ul>
         <p id="people-empty" class="muted small">Ninguém conectado ainda.</p>

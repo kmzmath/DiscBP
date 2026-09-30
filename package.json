@@ -16,7 +16,8 @@
     "start": "npm run build && node scripts/tunnel.mjs",
     "serve": "node --import tsx apps/server/src/main.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p packages/protocol --noEmit && tsc -p apps/server --noEmit && tsc -p apps/web --noEmit"
+    "typecheck": "tsc -p packages/protocol --noEmit && tsc -p apps/server --noEmit && tsc -p apps/web --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@types/node": "^24.13.6",

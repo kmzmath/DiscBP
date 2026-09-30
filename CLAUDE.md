@@ -16,10 +16,12 @@ CS2 (24/09): Diagnóstico da janela recebido: displaySurface window, 1280x720, f
 
 **v0.3 implementada (25/09/2026):** até quatro transmissores por sala, uma transmissão assistida por espectador, lista compacta na Activity e volume/ativação de som guardados por pessoa enquanto a Activity estiver aberta. Troca limpa players e mídia anterior; quem transmite pode assistir outra pessoa. Slots, recuperação de quadros, fallback, reconexão e saída da call são independentes. 393 testes em 36 arquivos, tipos e build aprovados; validação em navegador com quatro fontes sintéticas; aceite real no Discord continua adiado pelo dono. Detalhes em docs/multitransmissao-v03.md.
 
+**v0.3.1 implementada (29/09/2026):** cada espectador assiste até quatro transmissões ao mesmo tempo, em grade com foco como no Discord (na faixa do foco, miniaturas com nome e vídeo), com som independente por quadro. Corrige a Activity que o commit inicial de 26/09 deixou sem entrar na sala (integração pela metade), e o `RoomSocket` passou a isolar erros da interface. 417 testes em 39 arquivos; `npm run check` (tipos, testes e build) aprovado; validação no navegador com quatro fontes sintéticas; aceite real no Discord e banda com vários quadros pendentes. Detalhes em docs/varias-telas-design.md.
+
 ## Comandos
 
 - `npm start`: build + túnel + servidor (`r` + Enter reinicia o servidor sem trocar a URL do túnel)
-- `npm test` · `npm run typecheck` · `npm run build` · `npm run dev`
+- `npm test` · `npm run typecheck` · `npm run build` · `npm run dev` · `npm run check` (tipos, testes e build juntos)
 - Teste local sem Discord: `DEV_AUTH=1`, abrir `http://localhost:<porta>`; na página de transmissão, `?teste` ou `?teste=parado`
 
 ## Regras de trabalho

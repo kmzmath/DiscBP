@@ -68,7 +68,7 @@ export class RoomSocket {
     if (this.ws) this.ws.onclose = null;
     try { this.ws?.close(1000, 'bye'); } catch {}
     this.ws = null;
-    this.opts.onStatus?.('stopped');
+    this.notify(() => this.opts.onStatus?.('stopped'));
   }
 
   send(msg: ClientMessage): void {
@@ -91,10 +91,19 @@ export class RoomSocket {
     return Date.now() + this.clockOffsetMs;
   }
 
+  /** Avisos para a interface: um erro lá é registrado e não interrompe a conexão (incidente de 28/09/2026). */
+  private notify(callback: () => void): void {
+    try {
+      callback();
+    } catch (error) {
+      console.error('[telão] erro ao tratar aviso da conexão:', error);
+    }
+  }
+
   private async connect(): Promise<void> {
     const generation = ++this.generation;
     // Nas reconexões, o 'reconnecting' (com o motivo) já foi avisado por scheduleRetry.
-    if (this.attempt === 0) this.opts.onStatus?.('connecting');
+    if (this.attempt === 0) this.notify(() => this.opts.onStatus?.('connecting'));
     let pass: string;
     try {
       pass = await withTimeout(this.opts.getPass(), this.opts.connectTimeoutMs ?? 20_000, 'O servidor não respondeu ao pedido de entrada.');
@@ -102,7 +111,8 @@ export class RoomSocket {
       if (this.stopped || generation !== this.generation) return;
       if (e instanceof FatalError) {
         this.stopped = true;
-        this.opts.onStatus?.('stopped', e.message);
+        const detail = e.message;
+        this.notify(() => this.opts.onStatus?.('stopped', detail));
         return;
       }
       this.scheduleRetry(e instanceof Error ? e.message : String(e));
@@ -120,19 +130,20 @@ export class RoomSocket {
       if (this.stopped || generation !== this.generation || this.ws !== ws) return;
       this.lastReceivedAt = Date.now();
       if (typeof ev.data !== 'string') {
-        this.opts.onBinary?.(ev.data as ArrayBuffer);
+        const data = ev.data as ArrayBuffer;
+        this.notify(() => this.opts.onBinary?.(data));
         return;
       }
       const msg = JSON.parse(ev.data) as ServerMessage;
       if (msg.t === 'welcome') {
         clearTimeout(this.helloTimer);
         this.attempt = 0;
-        this.opts.onStatus?.('open');
+        this.notify(() => this.opts.onStatus?.('open'));
         this.startPing();
       } else if (msg.t === 'pong') {
         this.updateClock(msg.c, msg.s);
       }
-      this.opts.onMessage(msg);
+      this.notify(() => this.opts.onMessage(msg));
     };
     ws.onclose = (ev: CloseEvent) => {
       if (generation !== this.generation || this.ws !== ws) return;
@@ -143,7 +154,7 @@ export class RoomSocket {
       const fatal = FATAL[ev.code] && (FATAL_REASONS[ev.reason] ?? FATAL[ev.code]);
       if (fatal) {
         this.stopped = true;
-        this.opts.onStatus?.('stopped', fatal);
+        this.notify(() => this.opts.onStatus?.('stopped', fatal));
         return;
       }
       this.scheduleRetry(`conexão caiu (código ${ev.code})`);
@@ -164,7 +175,7 @@ export class RoomSocket {
   private scheduleRetry(detail: string): void {
     if (this.stopped) return;
     this.attempt++;
-    this.opts.onStatus?.('reconnecting', detail);
+    this.notify(() => this.opts.onStatus?.('reconnecting', detail));
     const backoff = this.opts.backoffMs ?? defaultBackoff;
     this.retryTimer = setTimeout(() => void this.connect(), backoff(this.attempt));
   }

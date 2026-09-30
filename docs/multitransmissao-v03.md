@@ -2,6 +2,8 @@
 
 Implementada em 25/09/2026. Aceite real no Discord adiado pelo dono.
 
+A v0.3.1 (varias-telas-design.md) passou a permitir vários quadros por espectador; "um watch por espectador", abaixo, descreve a v0.3.
+
 ## Comportamento
 
 - Até quatro pessoas transmitindo na mesma sala, uma transmissão por pessoa.

@@ -1,19 +1,17 @@
-// Activity do Telão: login e sala (T9), botão de compartilhar (T12) e o vídeo de quem está transmitindo (T14).
+// Activity do Telão: login e sala (T9), botão de compartilhar (T12) e os quadros das transmissões (v0.3.1).
 import type { ServerMessage } from '@telao/protocol';
-import { Player, type PlayerStats } from '../media/player.ts';
-import { AudioPlayer } from '../media/audio-player.ts';
 import { ApiError, postJson } from '../net/api.ts';
 import { RoomSocket } from '../net/room-socket.ts';
 import { type Login, loginDev, loginWithDiscord } from './login.ts';
 import { render, type ViewState } from './view.ts';
 import './style.css';
 import { TransientNotice } from './notice.ts';
+import { StreamTile } from './stream-tile.ts';
+import { TileBoard } from './tile-board.ts';
 import { WatchSelection } from './watch-selection.ts';
 
 const inDiscord = new URLSearchParams(location.search).has('frame_id');
 const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-/** Estatísticas para o transmissor a cada tantos segundos. */
-const STATS_EVERY_S = 5;
 
 const state: ViewState = {
   me: null,
@@ -22,12 +20,9 @@ const state: ViewState = {
   rttMs: null,
   viewers: [],
   broadcasters: [],
-  selectedSlot: null,
+  openSlots: [],
   sharing: false,
   shareHint: null,
-  videoReady: false,
-  videoStats: null,
-  videoError: null,
 };
 function update(patch: Partial<ViewState>): void {
   Object.assign(state, patch);
@@ -94,74 +89,41 @@ async function boot(): Promise<void> {
   update({ me: login.user });
   document.getElementById('share')!.addEventListener('click', () => void share(login));
 
-  let soundEnabled = false;
-  let audio: AudioPlayer | null = null;
-  let player: Player | null = null;
-  let playbackGeneration = 0;
-  let tick = 0;
-  let window5s: PlayerStats[] = [];
-  const volumes = new Map<string, number>();
-  const enabledAudio = new Set<string>();
-  const volumeInput = document.getElementById('audio-volume') as HTMLInputElement;
+  const tiles = document.getElementById('tiles')!;
+  const board = new TileBoard({
+    create: (broadcast, preference) => {
+      const tile = new StreamTile(broadcast, preference, {
+        send: (message) => socket.send(message),
+        serverNow: () => socket.serverNow(),
+        close: () => watch.toggle(broadcast.slot),
+        focus: () => watch.focus(broadcast.slot),
+      });
+      tiles.append(tile.element);
+      return tile;
+    },
+    layout: (layout, count) => {
+      tiles.dataset.layout = layout;
+      tiles.dataset.count = String(count);
+    },
+    failed: (broadcast, error) => {
+      console.error(`[telão] quadro de ${broadcast.user.name}:`, error);
+      notice.show(`Não foi possível abrir a transmissão de ${broadcast.user.name}.`, 10_000);
+    },
+  });
   const watch = new WatchSelection(login.user.id, {
     send: (message) => socket.send(message),
-    changed: (live) => {
-      const generation = ++playbackGeneration;
-      player?.reset();
-      audio?.close();
-      player = null;
-      audio = null;
-      soundEnabled = false;
-      tick = 0;
-      window5s = [];
-      document.getElementById('audio-controls')!.hidden = true;
-      update({ selectedSlot: live?.slot ?? null, videoReady: false, videoStats: null, videoError: null });
-      if (!live) return;
-      notice.clear();
-      const volume = volumes.get(live.user.id) ?? 1;
-      volumeInput.value = String(Math.round(volume * 100));
-      audio = new AudioPlayer((status) => {
-        if (generation !== playbackGeneration) return;
-        soundEnabled = status.enabled;
-        document.getElementById('audio-controls')!.hidden = !status.available;
-        document.getElementById('audio-toggle')!.textContent = status.enabled ? 'Silenciar' : 'Ativar som';
-        document.getElementById('audio-toggle')!.setAttribute('aria-pressed', String(status.enabled));
-        document.getElementById('audio-status')!.textContent = status.message;
-      }, live.slot);
-      audio.setVolume(volume);
-      player = new Player(document.getElementById('video') as HTMLCanvasElement, {
-        slot: live.slot,
-        send: (message) => { if (generation === playbackGeneration) socket.send(message); },
-        serverNow: () => socket.serverNow(),
-        onFirstFrame: () => { if (generation === playbackGeneration) update({ videoReady: true }); },
-        videoDelayMs: (ptsUs) => audio?.delayMs(ptsUs) ?? 0,
-      });
+    added: (broadcast) => board.add(broadcast),
+    removed: (slot) => board.remove(slot),
+    changed: (open, focused) => {
+      board.arrange(open, focused);
+      update({ openSlots: open.map((b) => b.slot) });
     },
-    configure: (config) => {
-      player?.setConfig(config.epoch, config.video);
-      audio?.setConfig(config.epoch, config.audio);
-      if (config.audio && !soundEnabled && enabledAudio.has(watch.current!.user.id)) void audio?.enable();
-    },
-    packet: (data) => { audio?.onPacket(data); player?.onPacket(data); },
+    configure: (slot, config) => board.configure(slot, config),
+    packet: (slot, data) => board.packet(slot, data),
   });
   document.getElementById('streams')!.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-slot]');
-    if (button && !button.disabled) watch.select(Number(button.dataset.slot));
-  });
-  document.getElementById('audio-toggle')!.addEventListener('click', () => {
-    const live = watch.current;
-    if (!live || !audio) return;
-    if (soundEnabled) { enabledAudio.delete(live.user.id); audio.mute(); }
-    else { enabledAudio.add(live.user.id); void audio.enable(); }
-  });
-  volumeInput.addEventListener('input', () => {
-    const volume = Number(volumeInput.value) / 100;
-    if (watch.current) volumes.set(watch.current.user.id, volume);
-    audio?.setVolume(volume);
-  });
-  document.getElementById('video-retry')!.addEventListener('click', () => {
-    player?.retry();
-    update({ videoError: null, videoStats: null });
+    if (button && !button.disabled) watch.toggle(Number(button.dataset.slot));
   });
 
   const onMessage = (msg: ServerMessage) => {
@@ -181,7 +143,7 @@ async function boot(): Promise<void> {
         watch.ended(msg.slot);
         break;
       case 'slow':
-        if (msg.slot === watch.current?.slot) notice.show('Sua conexão está atrasando: pulando para o quadro mais recente.', 4000);
+        board.slow(msg.slot);
         break;
       case 'pong':
         update({ rttMs: socket.rttMs });
@@ -197,39 +159,13 @@ async function boot(): Promise<void> {
       update({ status, detail });
     },
     onMessage,
-    onBinary: (data) => {
-      watch.media(data);
-    },
+    onBinary: (data) => watch.media(data),
   });
   socket.start();
   addEventListener('pagehide', () => { notice.clear(); watch.reconnect(); socket.stop(); });
 
-  // Números do vídeo na tela (a cada 1 s) e para o transmissor (a cada 5 s).
-  setInterval(() => {
-    if (!player || !watch.current) return;
-    const s = player.takeStats(1000);
-    update({ videoStats: formatStats(s), videoError: s.decoderError });
-    window5s.push(s);
-    if (++tick % STATS_EVERY_S === 0) {
-      const lat = window5s.map((w) => w.latencyMs).filter((l): l is number => l !== null);
-      socket.send({
-        t: 'stats',
-        fps: Math.round(window5s.reduce((a, w) => a + w.fps, 0) / window5s.length),
-        latencyMs: lat.length ? Math.round(lat.reduce((a, l) => a + l, 0) / lat.length) : 0,
-        dropped: s.dropped,
-      });
-      window5s = [];
-    }
-  }, 1000);
-}
-
-function formatStats(s: PlayerStats): string {
-  if (s.decoderError) return `erro no decoder: ${s.decoderError}`;
-  const fps = s.decodedFps > s.fps + 2 ? `${s.fps}/${s.decodedFps} fps` : `${s.fps} fps`;
-  const parts = [`${s.width}x${s.height}`, fps, `${s.mbps} Mbps`];
-  if (s.latencyMs !== null) parts.push(`${s.latencyMs} ms`);
-  if (s.dropped) parts.push(`${s.dropped} descartados`);
-  return parts.join(' · ');
+  // Cada quadro atualiza seus números a cada 1 s e os envia ao transmissor a cada 5 s, com o slot.
+  setInterval(() => board.tick(), 1000);
 }
 
 /** Pede um link de uso único e abre a página de transmissão no navegador (o iframe da Activity não captura tela). */

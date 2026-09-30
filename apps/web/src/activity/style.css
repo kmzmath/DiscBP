@@ -90,43 +90,14 @@ body {
 .share-hint[hidden],
 .stage-empty[hidden],
 .bar-right button[hidden],
-.video[hidden],
-.video-stats[hidden] {
+.tiles[hidden] {
   display: none;
 }
 
-/* Tudo do palco na mesma célula; o canvas encolhe mantendo a proporção. */
+/* Tudo do palco na mesma célula: quadros, mensagem e aviso. */
 .stage > * {
   grid-area: 1 / 1;
 }
-
-.video {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  object-fit: contain;
-}
-
-.video-stats {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  margin: 0;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgb(0 0 0 / 0.55);
-  color: var(--muted);
-  font: 12px/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  pointer-events: none;
-  max-width: calc(100% - 16px);
-  overflow-wrap: anywhere;
-}
-
-#video-retry { margin-top: 16px; }
 
 .brand {
   font-size: 1.05rem;
@@ -167,6 +138,7 @@ body {
 
 .stage {
   grid-area: stage;
+  container-type: size;
   display: grid;
   place-items: center;
   background: #000;
@@ -326,12 +298,6 @@ input:focus-visible {
   margin: 0 0 12px;
 }
 
-.audio-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
-.audio-controls[hidden] { display: none; }
-.audio-controls label { display: flex; align-items: center; gap: 8px; }
-.audio-controls input { width: 120px; }
-.audio-controls p { flex-basis: 100%; margin: 0; }
-
 .streams-section { margin-bottom: 16px; }
 .streams { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .stream-choice { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px; text-align: left; background: transparent; color: var(--muted); border-radius: 4px; }
@@ -342,3 +308,130 @@ input:focus-visible {
 .stream-choice:disabled .stream-tag { background: var(--panel-2); color: var(--muted); }
 #share:disabled { opacity: .6; cursor: default; }
 @media (max-width: 640px) { .bar { flex-wrap: wrap; } .bar-right { flex-wrap: wrap; } }
+
+/* Quadros do palco: grade com foco, como no Discord (docs/varias-telas-design.md). */
+.tiles {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel-2);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.tiles[data-layout='grid'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tiles[data-layout='grid'][data-count='3'],
+.tiles[data-layout='grid'][data-count='4'] { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+/* Palco mais alto que largo (celular): dois quadros empilham. */
+@container (orientation: portrait) {
+  .tiles[data-layout='grid'][data-count='2'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+}
+.tiles[data-layout='focus'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) minmax(64px, 22%);
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+}
+.tile[data-role='focus'] { grid-column: 1 / -1; }
+.tile-view {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.tile-view:disabled { cursor: default; }
+.tile-view:focus-visible { outline-offset: -2px; }
+.tile-view > * { grid-area: 1 / 1; }
+.tile-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.tile-message { margin: 0; padding: 12px; text-align: center; }
+.tile-video[hidden],
+.tile-message[hidden],
+.tile-notice[hidden],
+.tile-retry[hidden],
+.tile-sound[hidden],
+.tile-volume[hidden] { display: none; }
+.tile-stats {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  max-width: calc(100% - 12px);
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.55);
+  color: var(--muted);
+  font: 0.75rem/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+/* Na faixa, o quadro é só miniatura: clicar põe em foco. Som, volume e × ficam na grade e no foco. */
+.tile-stats:empty,
+.tile[data-role='strip'] .tile-stats,
+.tile[data-role='strip'] .tile-notice,
+.tile[data-role='strip'] .tile-controls { display: none; }
+.tile-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: 0.8rem;
+}
+.tile-retry {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 24px);
+  translate: -50% 0;
+}
+.tile-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+  pointer-events: none;
+}
+.tile-bar .name { font-size: 0.85rem; font-weight: 600; }
+/* Controles aparecem com o mouse ou o teclado; em tela de toque ficam sempre visíveis. */
+.tile-controls { display: flex; align-items: center; gap: 6px; opacity: 0; pointer-events: auto; }
+.tile:hover .tile-controls,
+.tile:focus-within .tile-controls { opacity: 1; }
+@media (hover: none) { .tile-controls { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .tile-controls { transition: opacity 0.15s; } }
+.tile-controls button { min-height: 28px; padding: 2px 8px; font-size: 0.8rem; }
+.tile-close { background: rgb(0 0 0 / 0.55); }
+.tile-volume { flex: none; width: 80px; padding: 0; border: 0; background: transparent; }

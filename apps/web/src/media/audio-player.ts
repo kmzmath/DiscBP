@@ -1,6 +1,6 @@
 import { decodeHeader, Kind, payloadOf, seqGap, type AudioConfig } from '@telao/protocol';
 import { PlayoutClock } from './audio-logic.ts';
-export interface AudioStatus { available: boolean; enabled: boolean; message: string }
+export interface AudioStatus { available: boolean; enabled: boolean; failed: boolean; message: string }
 export class AudioPlayer {
   private config: AudioConfig | undefined;
   private epoch = -1;
@@ -141,7 +141,7 @@ export class AudioPlayer {
   private fail(message: string): void { this.error = message; this.mute(); }
   private emit(): void {
     const enabled = this.enabled && this.context?.state === 'running';
-    this.changed({ available: !!this.config, enabled,
+    this.changed({ available: !!this.config, enabled, failed: this.error !== undefined,
       message: this.error ?? (!this.config ? 'Transmissão sem áudio.' : enabled ? 'Som ativo' : 'Clique em Ativar som para ouvir a transmissão.') });
   }
 }

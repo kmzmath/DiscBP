@@ -2,7 +2,7 @@
 import type { AddressInfo } from 'node:net';
 import type { ServerMessage } from '@telao/protocol';
 import type { FastifyInstance } from 'fastify';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../../server/src/app.ts';
 import { loadConfig } from '../../server/src/config.ts';
 import { Rooms } from '../../server/src/rooms.ts';
@@ -18,6 +18,7 @@ let app: FastifyInstance | null = null;
 const sockets: RoomSocket[] = [];
 afterEach(async () => {
   for (const s of sockets.splice(0)) s.stop();
+  vi.restoreAllMocks();
   await app?.close();
   app = null;
 });
@@ -67,6 +68,27 @@ describe('RoomSocket', () => {
     expect(r.messages[0]).toMatchObject({ t: 'welcome', roomId: ROOM, you: ANA });
     expect(r.messages[1]).toEqual({ t: 'room', broadcasters: [], viewers: [ANA] });
     expect(r.statuses).toEqual(['connecting', 'open']);
+  });
+
+  it('erro da interface ao tratar um aviso não impede a conexão', async () => {
+    const url = await start();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const messages: ServerMessage[] = [];
+    const socket = new RoomSocket({
+      url,
+      getPass: async () => tokens.issuePass(ANA, ROOM, 'viewer'),
+      onMessage: (m) => messages.push(m),
+      onStatus: () => {
+        throw new Error('falha na interface');
+      },
+      pingIntervalMs: 60_000,
+      backoffMs: () => 20,
+    });
+    sockets.push(socket);
+    socket.start();
+    await until(() => count(messages, 'room') === 1);
+    expect(messages[0]).toMatchObject({ t: 'welcome', roomId: ROOM, you: ANA });
+    expect(errors).toHaveBeenCalledTimes(2); // 'connecting' e 'open'
   });
 
   it('com ping periódico, mede RTT e estima o relógio do servidor', async () => {

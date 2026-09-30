@@ -1,4 +1,5 @@
 // Renderização da Activity. Nomes vêm do Discord (texto livre): tudo entra via textContent, nunca como HTML.
+// Os quadros do palco (#tiles) são do TileBoard/StreamTile; aqui só a lista, a mensagem do palco e a barra.
 import { MAX_SLOTS, type BroadcasterInfo, type PublicUser } from '@telao/protocol';
 import type { SocketStatus } from '../net/room-socket.ts';
 
@@ -10,16 +11,15 @@ export interface ViewState {
   rttMs: number | null;
   viewers: PublicUser[];
   broadcasters: BroadcasterInfo[];
-  selectedSlot: number | null;
+  /** Slots com quadro aberto no palco, na ordem de abertura. */
+  openSlots: number[];
   /** Pedindo o link de transmissão. */
   sharing: boolean;
-  /** Retorno do botão "Compartilhar tela" (sucesso ou erro), ou aviso de conexão lenta. */
+  /** Retorno do botão "Compartilhar tela" (sucesso ou erro) ou falha ao abrir um quadro. */
   shareHint: string | null;
-  /** O primeiro quadro da transmissão atual já foi desenhado. */
-  videoReady: boolean;
-  videoStats: string | null;
-  videoError: string | null;
 }
+
+export interface StageMessage { title: string; sub: string }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -67,6 +67,16 @@ function personItem(user: PublicUser, isMe: boolean): HTMLLIElement {
   return li;
 }
 
+/** Mensagem do palco quando não há quadro aberto, na ordem de prioridade da spec. */
+export function stageMessage(s: ViewState): StageMessage | null {
+  if (s.openSlots.length > 0) return null;
+  if (s.status === 'connecting') return { title: 'Conectando…', sub: '' };
+  if (s.status === 'reconnecting') return { title: 'Reconectando…', sub: '' };
+  if (s.broadcasters.length === 0) return { title: 'Ninguém está transmitindo', sub: 'Quando alguém compartilhar a tela, ela aparece aqui.' };
+  if (s.broadcasters.every((b) => b.user.id === s.me?.id)) return { title: 'Você está transmitindo pela aba do navegador.', sub: '' };
+  return { title: 'Escolha uma transmissão na lista', sub: '' };
+}
+
 export function render(s: ViewState): void {
   const status = $('status');
   status.textContent = statusText(s);
@@ -82,25 +92,14 @@ export function render(s: ViewState): void {
   $('people-empty').hidden = s.viewers.length > 0;
 
   renderStreams(s);
-  const own = s.broadcasters.find((b) => b.user.id === s.me?.id);
-  const live = s.broadcasters.find((b) => b.slot === s.selectedSlot) ?? own;
-  const iAmLive = !!live && live.user.id === s.me?.id;
-  const showVideo = !!live && !iAmLive && s.videoReady && !s.videoError;
-  $('stage-empty').hidden = !!live;
-  $('video').hidden = !showVideo;
-  $('video-stats').hidden = !live || iAmLive || !s.videoStats;
-  $('video-stats').textContent = s.videoStats ?? '';
-  $('stage-live').hidden = !live || showVideo;
-  $('stage-live-text').textContent = !live
-    ? ''
-    : iAmLive
-      ? 'Você está transmitindo pela aba do navegador.'
-      : `${live.user.name} está transmitindo`;
-  $('stage-live-sub').textContent = live && !iAmLive
-    ? s.videoError ? 'Não foi possível reproduzir o vídeo. Tente novamente ou abra o Telão no Discord web pelo Chrome/Edge.' : 'Conectando ao vídeo…'
-    : '';
-  $('video-retry').hidden = !live || iAmLive || showVideo;
+  const message = stageMessage(s);
+  $('tiles').hidden = !!message;
+  $('stage-message').hidden = !message;
+  $('stage-message-title').textContent = message?.title ?? '';
+  $('stage-message-sub').textContent = message?.sub ?? '';
+  $('stage-message-sub').hidden = !message?.sub;
 
+  const own = s.broadcasters.find((b) => b.user.id === s.me?.id);
   const share = $<HTMLButtonElement>('share');
   const full = !own && s.broadcasters.length >= MAX_SLOTS;
   share.hidden = s.status !== 'open';
@@ -116,7 +115,7 @@ function renderStreams(s: ViewState): void {
   $('streams-section').hidden = s.broadcasters.length === 0;
   $('stream-count').textContent = String(s.broadcasters.length);
   const signature = JSON.stringify([s.me?.id, s.broadcasters.map((b) => [b.slot, b.user.id, b.user.name])]);
-  // Preserva foco do teclado durante atualizações periódicas de estatísticas.
+  // Só recria a lista quando ela muda, para não perder o foco do teclado.
   if (streamSignatures.get(list) !== signature) {
     streamSignatures.set(list, signature);
     list.replaceChildren(...s.broadcasters.map((b) => {
@@ -127,6 +126,7 @@ function renderStreams(s: ViewState): void {
       button.dataset.slot = String(b.slot);
       const own = b.user.id === s.me?.id;
       button.disabled = own;
+      // Rótulo fixo: aberto ou fechado vai só em aria-pressed.
       button.setAttribute('aria-label', own ? 'Sua transmissão' : 'Assistir ' + b.user.name);
       const name = document.createElement('span');
       name.className = 'name';
@@ -140,6 +140,6 @@ function renderStreams(s: ViewState): void {
     }));
   }
   for (const button of list.querySelectorAll<HTMLButtonElement>('button[data-slot]')) {
-    button.setAttribute('aria-pressed', String(Number(button.dataset.slot) === s.selectedSlot));
+    button.setAttribute('aria-pressed', String(s.openSlots.includes(Number(button.dataset.slot))));
   }
 }

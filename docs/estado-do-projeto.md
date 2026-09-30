@@ -29,6 +29,8 @@ e validar o guia com um amigo para encerrar essas tarefas. Nenhum resultado de s
 
 **v0.3 implementada (25/09/2026):** até quatro transmissores por sala, uma transmissão assistida por espectador, lista compacta na Activity e volume/ativação de som guardados por pessoa enquanto a Activity estiver aberta. Troca limpa players e mídia anterior; quem transmite pode assistir outra pessoa. Slots, recuperação de quadros, fallback, reconexão e saída da call são independentes. 393 testes em 36 arquivos, tipos e build aprovados; validação em navegador com quatro fontes sintéticas; aceite real no Discord continua adiado pelo dono. Detalhes em docs/multitransmissao-v03.md.
 
+**v0.3.1 implementada (29/09/2026):** cada espectador assiste até quatro transmissões ao mesmo tempo, em grade com foco como no Discord (na faixa do foco, miniaturas com nome e vídeo), com som independente por quadro. Corrige a Activity que o commit inicial de 26/09 deixou sem entrar na sala (integração pela metade), e o `RoomSocket` passou a isolar erros da interface. 417 testes em 39 arquivos; `npm run check` (tipos, testes e build) aprovado; validação no navegador com quatro fontes sintéticas; aceite real no Discord e banda com vários quadros pendentes. Detalhes em docs/varias-telas-design.md.
+
 ## 1. O que é
 
 Compartilhamento de tela **privado** para um servidor do Discord, para o dono e alguns amigos. Nasceu porque,
@@ -287,6 +289,7 @@ dele (só funciona com o PC ligado); custo zero.
   ativação, silenciar/retomar, troca de preset e reinício sem áudio. Não houve escuta humana nem captura de aba
   real pelo seletor nessa verificação. Checklist curto e limites em `docs/audio-v02.md`.
 - **v0.3 implementada:** quatro slots no relay, seleção de uma transmissão por espectador, limpeza de mídia na troca e preferências de áudio por pessoa. Validação local concluída; teste real adiado. Veja `multitransmissao-v03.md`.
+- **v0.3.1 implementada:** várias telas por espectador, grade com foco e som por quadro. Validação local concluída; teste real adiado. Veja `varias-telas-design.md`.
 - **v0.4, modo link (opcional):** o mesmo `player.ts` fora do Discord, com OAuth web. Com CGNAT, precisa de **URL
   fixa**: túnel nomeado da Cloudflare com domínio grátis, ou uma VM Always Free da Oracle. WebRTC/LiveKit só aqui.
 - **Futuro:** app desktop opcional só para quem transmite, para capturar o áudio de um processo específico.

@@ -2,7 +2,7 @@
 
 Compartilhamento de tela privado para um servidor do Discord. Quem assiste usa uma Activity; quem transmite usa uma aba do Chrome/Edge/Brave. Um servidor Node no PC do dono repassa H.264 por WebSocket, sem gravar nem decodificar a mídia. O Cloudflare Quick Tunnel permite acessar esse PC mesmo atrás de CGNAT.
 
-A implementação da v0.2 acrescenta **áudio opcional de aba ou sistema**, com ativação e volume no espectador. A v0.3 permite até quatro transmissores por call, com uma transmissão selecionada por espectador, troca de qualidade e reconexão. Escolha imagem e ativação do áudio diretamente no seletor do navegador: guia com seu som, janela com pedido de áudio do aplicativo e tela inteira com áudio do sistema, incluindo a call. Captura de janela/jogo e isolamento contra Spotify e Discord confirmados no ambiente do dono; suporte depende do navegador. Não há captura de microfone. Celular está fora do escopo. T1–T16 estão concluídas; T17 foi adiada pelo dono e T18 aguarda seus resultados e a validação do guia. Áudio de aba, sincronismo e correções foram confirmados em reteste de 15 minutos. Áudio de tela inteira ainda aguarda validação.
+A implementação da v0.2 acrescenta **áudio opcional de aba ou sistema**, com ativação e volume no espectador. A v0.3 permite até quatro transmissores por call, com uma transmissão selecionada por espectador, troca de qualidade e reconexão. A v0.3.1 deixa cada espectador assistir várias ao mesmo tempo, em grade com foco e com som por quadro. Escolha imagem e ativação do áudio diretamente no seletor do navegador: guia com seu som, janela com pedido de áudio do aplicativo e tela inteira com áudio do sistema, incluindo a call. Captura de janela/jogo e isolamento contra Spotify e Discord confirmados no ambiente do dono; suporte depende do navegador. Não há captura de microfone. Celular está fora do escopo. T1–T16 estão concluídas; T17 foi adiada pelo dono e T18 aguarda seus resultados e a validação do guia. Áudio de aba, sincronismo e correções foram confirmados em reteste de 15 minutos. Áudio de tela inteira ainda aguarda validação.
 
 - [Correções após os testes com amigos](docs/correcoes-teste-amigos.md)
 - [Guia rápido para os amigos](docs/guia-amigos.md)
@@ -97,6 +97,7 @@ O roteiro da [T17](docs/teste-t17.md) usa essa mesma instalação, com `LAB=0` e
 | `npm run dev` | Build contínuo do web + reinício automático do servidor, sem túnel |
 | `npm test` | Testes com Vitest |
 | `npm run typecheck` | Checagem de tipos de protocol, server e web |
+| `npm run check` | Tipos, testes e build juntos; rode antes de dar uma tarefa por encerrada |
 
 Para testar sem Discord, use outro terminal PowerShell e outra porta, preservando a 8787 do servidor principal:
 
