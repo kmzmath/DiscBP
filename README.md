@@ -72,6 +72,10 @@ Se o app já está configurado, basta conferir o mapping na próxima inicializa�
 
 O servidor de testes configurado no exemplo é `1151943113036812308`. Para migrar ao servidor futuro `1029895435223040020`, convide o bot, atualize `ALLOWED_GUILD_IDS`, reinicie o serviço e teste abrir, entrar e transmitir lá antes de retirar o servidor de testes da lista.
 
+## Hospedagem fora do PC
+
+Para deixar o Telão sempre no ar numa VM grátis da Oracle, com domínio fixo e sem túnel, siga [docs/hospedagem-vm.md](docs/hospedagem-vm.md).
+
 ## Rotina de uso
 
 ```powershell

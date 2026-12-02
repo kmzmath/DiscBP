@@ -1,0 +1,17 @@
+[Unit]
+Description=Telão (servidor de relay)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=__USUARIO__
+WorkingDirectory=__PASTA__
+# Têm prioridade sobre o .env: só o Caddy, na mesma VM, fala com o servidor.
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+ExecStart=__NODE__ --import tsx apps/server/src/main.ts
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

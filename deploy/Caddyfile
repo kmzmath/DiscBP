@@ -1,0 +1,4 @@
+# HTTPS automático (Let's Encrypt) e WebSocket repassados ao servidor do Telão.
+__DOMINIO__ {
+	reverse_proxy 127.0.0.1:8787
+}

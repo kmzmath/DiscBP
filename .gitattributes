@@ -1,0 +1,3 @@
+# Arquivos que rodam no Linux da VM precisam de LF, mesmo editados no Windows.
+*.sh text eol=lf
+deploy/* text eol=lf
